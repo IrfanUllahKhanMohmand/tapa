@@ -1,0 +1,44 @@
+[
+  {
+    "id": "love-1",
+    "lineOne": "ستا نوم په زړه کې مې پټ دی",
+    "lineTwo": "له لرې نه هم راته څرګندېږې",
+    "theme": "love",
+    "attribution": "Oral tradition"
+  },
+  {
+    "id": "love-2",
+    "lineOne": "د ګل په څېر مې یار راغی",
+    "lineTwo": "بوی یې په کلي کې خپور شو",
+    "theme": "love",
+    "attribution": "Oral tradition"
+  },
+  {
+    "id": "war-1",
+    "lineOne": "د غره باد په توره کې دی",
+    "lineTwo": "مور ته د زوی سلام وړه",
+    "theme": "war",
+    "attribution": "Oral tradition"
+  },
+  {
+    "id": "war-2",
+    "lineOne": "سنګر ته ځم خو زړه مې پاتې دی",
+    "lineTwo": "په کور کې د ماشوم ژړا ده",
+    "theme": "war",
+    "attribution": "Oral tradition"
+  },
+  {
+    "id": "separation-1",
+    "lineOne": "د کډوالۍ شپه اوږده ده",
+    "lineTwo": "د وطن خوب مې نه پرېږدي",
+    "theme": "separation",
+    "attribution": "Oral tradition"
+  },
+  {
+    "id": "separation-2",
+    "lineOne": "لیک راغی خو لاس یې نه و",
+    "lineTwo": "سترګې مې په لار پاتې شوې",
+    "theme": "separation",
+    "attribution": "Oral tradition"
+  }
+]
