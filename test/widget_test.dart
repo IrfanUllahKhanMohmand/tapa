@@ -86,4 +86,31 @@ void main() {
     expect(find.text('جګړه'), findsWidgets);
     expect(find.text('Oral tradition'), findsOneWidget);
   });
+
+  testWidgets('searches and favourites a couplet', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child!,
+        ),
+        home: HomePage(repository: _SeedRepository()),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), 'توره');
+    await tester.pump();
+    expect(find.textContaining('د غره باد په توره کې دی'), findsOneWidget);
+    expect(find.textContaining('ستا نوم په زړه کې مې پټ دی'), findsNothing);
+
+    await tester.tap(find.textContaining('د غره باد په توره کې دی'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(TapaDetailPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Save favourite'));
+    await tester.pump();
+    expect(find.byTooltip('Remove favourite'), findsOneWidget);
+  });
 }

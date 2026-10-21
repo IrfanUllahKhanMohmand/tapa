@@ -21,6 +21,9 @@ class _HomePageState extends State<HomePage> {
 
   late final Future<List<Tapa>> _load = widget.repository.loadAll();
   String? _theme;
+  String _query = '';
+  var _favoritesOnly = false;
+  final Set<String> _favorites = {};
 
   String _chipLabel(String? theme) {
     return switch (theme) {
@@ -30,6 +33,48 @@ class _HomePageState extends State<HomePage> {
       'separation' => 'بېلېدنه',
       _ => theme,
     };
+  }
+
+  List<Tapa> _visible(List<Tapa> all) {
+    final q = _query.trim().toLowerCase();
+    return all.where((tapa) {
+      if (_theme != null && tapa.theme != _theme) {
+        return false;
+      }
+      if (_favoritesOnly && !_favorites.contains(tapa.id)) {
+        return false;
+      }
+      if (q.isEmpty) {
+        return true;
+      }
+      return tapa.lineOne.toLowerCase().contains(q) ||
+          tapa.lineTwo.toLowerCase().contains(q) ||
+          tapa.attribution.toLowerCase().contains(q) ||
+          tapa.themeLabel.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  Future<void> _openDetail(Tapa tapa) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => TapaDetailPage(
+          tapa: tapa,
+          favorited: _favorites.contains(tapa.id),
+          onFavoriteChanged: (value) {
+            setState(() {
+              if (value) {
+                _favorites.add(tapa.id);
+              } else {
+                _favorites.remove(tapa.id);
+              }
+            });
+          },
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -46,10 +91,7 @@ class _HomePageState extends State<HomePage> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final all = snapshot.data!;
-          final tappay = _theme == null
-              ? all
-              : all.where((tapa) => tapa.theme == _theme).toList();
+          final tappay = _visible(snapshot.data!);
 
           return ListView(
             padding: const EdgeInsets.all(24),
@@ -57,6 +99,16 @@ class _HomePageState extends State<HomePage> {
               Text(
                 'Folk couplets, kept in one place.',
                 style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Search',
+                  hintText: 'Couplet, theme, or source',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) => setState(() => _query = value),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -71,24 +123,31 @@ class _HomePageState extends State<HomePage> {
                         setState(() => _theme = theme);
                       },
                     ),
+                  FilterChip(
+                    label: const Text('Favourites'),
+                    selected: _favoritesOnly,
+                    onSelected: (_) {
+                      setState(() => _favoritesOnly = !_favoritesOnly);
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
               if (tappay.isEmpty)
-                const Text('No couplets in this theme yet.')
+                const Text('No couplets match that filter.')
               else
                 for (final tapa in tappay) ...[
                   Card(
                     child: ListTile(
                       title: Text(tapa.couplet),
                       subtitle: Text('${tapa.themeLabel} · ${tapa.attribution}'),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (context) => TapaDetailPage(tapa: tapa),
-                          ),
-                        );
-                      },
+                      trailing: Icon(
+                        _favorites.contains(tapa.id)
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        size: 20,
+                      ),
+                      onTap: () => _openDetail(tapa),
                     ),
                   ),
                   const SizedBox(height: 12),
